@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心理測驗編製審查局｜Proactive Coping 量表 14 題品質檢核</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-slate: #0f172a;
+      --paper-cream: #fdfbf7;
+      --ink-dark: #1e293b;
+      --accent-teal: #0f766e;
+      --stamp-red: #dc2626;
+      --stamp-green: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-slate);
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
+      margin: 0;
+      user-select: none;
+    }
+
+    .serif-title {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 背景五大人格半透明浮水印 */
+    .big-five-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #1e293b 0%, #090d16 100%);
+      pointer-events: auto;
+    }
+
+    .ocean-watermark {
+      position: absolute;
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+      color: rgba(148, 163, 184, 0.16);
+      cursor: pointer;
+      transition: transform 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+      line-height: 1.05;
+      letter-spacing: 0.05em;
+      z-index: 15;
+      padding: 8px 12px;
+      border-radius: 14px;
+      pointer-events: auto;
+    }
+
+    .ocean-watermark:hover,
+    .ocean-watermark.active {
+      color: rgba(56, 189, 248, 0.72);
+      background: rgba(15, 23, 42, 0.65);
+      transform: scale(1.04);
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+    }
+
+    /* 檔案紙張質感 */
+    .dossier-paper {
+      background-color: var(--paper-cream);
+      background-image:
+        linear-gradient(rgba(30, 41, 59, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 41, 59, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink-dark);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: auto;
+    }
+
+    /* 可點擊的題目字詞片段 */
+    .token-word {
+      display: inline-block;
+      padding: 5px 9px;
+      margin: 3px 2px;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: rgba(241, 245, 249, 0.92);
+      border: 1px dashed rgba(148, 163, 184, 0.75);
+      transition: all 0.18s ease;
+    }
+
+    .token-word:hover {
+      background-color: rgba(15, 118, 110, 0.16);
+      border-color: #0f766e;
+      transform: translateY(-1px);
+    }
+
+    .token-word.selected-flaw {
+      background-color: rgba(220, 38, 38, 0.2);
+      color: #991b1b;
+      font-weight: 700;
+      border: 1.5px solid #dc2626;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+    }
+
+    /* 可點擊的編製狀態欄 */
+    .meta-clickable {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .meta-clickable:hover {
+      border-color: #0f766e;
+      background-color: rgba(15, 118, 110, 0.12);
+    }
+    .meta-clickable.selected-meta {
+      background-color: rgba(220, 38, 38, 0.16);
+      border: 1.5px solid #dc2626;
+      color: #991b1b;
+    }
+
+    /* 印章動畫（保留原有動作並支援點擊切換淡出檢視題目） */
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.4) rotate(-18deg);
+      }
+      65% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.92) rotate(-8deg);
+      }
+      100% {
+        opacity: 0.92;
+        transform: translate(-50%, -50%) scale(1) rotate(-10deg);
+      }
+    }
+
+    .stamp-mark {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-10deg);
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      letter-spacing: 0.15em;
+      padding: 0.35rem 1.4rem;
+      border: 5px solid currentColor;
+      border-radius: 12px;
+      text-transform: uppercase;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 30;
+      animation: stampSlam 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35) inset;
+      backdrop-filter: blur(1px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .stamp-mark.stamp-peek-hidden {
+      opacity: 0.12 !important;
+      animation: none !important;
+      transform: translate(-50%, -50%) scale(0.82) rotate(-10deg) !important;
+    }
+
+    .stamp-pass {
+      color: var(--stamp-green);
+      background-color: rgba(21, 128, 61, 0.08);
+    }
+
+    .stamp-reject {
+      color: var(--stamp-red);
+      background-color: rgba(220, 38, 38, 0.08);
+    }
+
+    /* 輕微桌震效果 */
+    @keyframes deskShake {
+      0%, 100% { transform: translateY(0); }
+      25% { transform: translateY(4px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .shake-desk {
+      animation: deskShake 0.25s ease-out;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen relative">
+
+  <!-- 背景五大人格彩蛋層 -->
+  <div class="big-five-bg" id="oceanBg">
+    <!-- 開放性 Openness -->
+    <div class="ocean-watermark text-xl sm:text-3xl md:text-4xl top-[12%] left-[2%]"
+         data-trait="openness">
+      OPENNESS<br><span class="text-sm sm:text-lg">開放性</span>
+    </div>
+    <!-- 嚴謹性 Conscientiousness -->
+    <div class="ocean-watermark text-xl sm:text-3xl md:text-4xl top-[12%] right-[2%] text-right"
+         data-trait="conscientiousness">
+      CONSCIENTIOUSNESS<br><span class="text-sm sm:text-lg">嚴謹性</span>
+    </div>
+    <!-- 神經質 Neuroticism -->
+    <div class="ocean-watermark text-lg sm:text-2xl md:text-3xl top-[9.5%] left-[50%] -translate-x-1/2 text-center"
+         data-trait="neuroticism">
+      NEUROTICISM<br><span class="text-xs sm:text-base block">神經質</span>
+    </div>
+    <!-- 外向性 Extraversion -->
+    <div class="ocean-watermark text-xl sm:text-3xl md:text-4xl bottom-[4%] left-[2%]"
+         data-trait="extraversion">
+      EXTRAVERSION<br><span class="text-sm sm:text-lg">外向性</span>
+    </div>
+    <!-- 宜人性 Agreeableness（預留右側邊距避開系統右下角按鈕） -->
+    <div class="ocean-watermark text-xl sm:text-3xl md:text-4xl bottom-[11%] sm:bottom-[10%] right-[2%] text-right"
+         data-trait="agreeableness">
+      AGREEABLENESS<br><span class="text-sm sm:text-lg">宜人性</span>
+    </div>
+  </div>
+
+  <!-- 五大人格彩蛋提示卡（僅點擊開啟，位置安全不遮擋主要操作按鈕，點 ✕ 立即關閉並鎖定冷卻） -->
+  <div id="oceanTooltip" class="fixed z-[100] hidden max-w-xs sm:max-w-sm bg-slate-900/95 border-2 border-sky-400/80 text-slate-100 p-4 rounded-xl shadow-2xl backdrop-blur-md pointer-events-auto">
+    <div class="flex items-center justify-between gap-3 border-b border-slate-700 pb-2 mb-2">
+      <span id="tooltipTitle" class="font-bold text-sky-300 text-base serif-title"></span>
+      <button type="button" id="closeOceanTooltipBtn" aria-label="關閉人格解析" class="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-red-600 text-slate-200 hover:text-white text-sm font-bold transition cursor-pointer">✕</button>
+    </div>
+    <p id="tooltipDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+    <p id="tooltipLink" class="text-xs text-teal-300 mt-2 font-medium"></p>
+  </div>
+
+  <!-- 頂部狀態列：已審題數 & 心理學專業度 -->
+  <header class="relative z-30 w-full max-w-5xl mx-auto px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+    <div class="flex items-center gap-3 bg-slate-900/85 border border-slate-700/80 px-4 py-2 rounded-xl shadow-lg backdrop-blur-md pointer-events-auto">
+      <div class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse"></div>
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">審查進度</div>
+        <div class="text-sm sm:text-base font-bold text-white">
+          已審題數：<span id="progressText" class="text-teal-300 text-lg">0</span> / 14 題
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden md:flex items-center gap-2 text-xs text-slate-300 bg-slate-900/75 px-3 py-1.5 rounded-full border border-slate-700 pointer-events-auto">
+      <span>💡 彩蛋提示：點擊背景的「五大人格特質（OCEAN）」可查看心理學小知識</span>
+    </div>
+
+    <div class="flex items-center gap-3 bg-slate-900/85 border border-slate-700/80 px-4 py-2 rounded-xl shadow-lg backdrop-blur-md min-w-[210px] pointer-events-auto">
+      <div class="flex-1">
+        <div class="flex justify-between items-center text-[11px] mb-1">
+          <span class="text-slate-400 font-medium">心理學專業度</span>
+          <span id="profValue" class="font-bold text-amber-300">100%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+          <div id="profBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主遊戲舞台 -->
+  <main class="relative z-20 flex-1 flex items-center justify-center px-4 py-3 pointer-events-none">
+
+    <!-- 1. 開始畫面 -->
+    <section id="startScreen" class="w-full max-w-2xl dossier-paper rounded-2xl p-6 sm:p-10 border-2 border-stone-300 my-6">
+      <div class="flex items-center justify-between border-b-2 border-slate-800 pb-4 mb-6">
+        <div>
+          <span class="inline-block bg-slate-800 text-amber-300 text-xs font-bold px-2.5 py-1 rounded tracking-widest mb-2">BUREAU OF PSYCHOMETRICS</span>
+          <h1 class="text-2xl sm:text-4xl font-black serif-title text-slate-900 tracking-tight">心理測驗編製審查局</h1>
+        </div>
+        <div class="w-14 h-14 rounded-full border-2 border-teal-800 flex items-center justify-center text-teal-900 font-black serif-title text-xs text-center leading-tight rotate-12 bg-teal-50/70">
+          心理計量<br>核准章
+        </div>
+      </div>
+
+      <div class="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed mb-8">
+        <p class="font-semibold text-slate-900">
+          歡迎報到，審查員！本局今日收到 Wu、Chen 與 Yao (2008) 驗證之<span class="text-teal-800 font-bold underline decoration-teal-500/50">「前瞻性因應量表（Proactive Coping Scale, PCS）」</span>中文版全卷 14 題，請依據 Paper 1《如何編製一份問卷》之 16 項寫題原則進行逐題品質體檢。
+        </p>
+        <div class="bg-stone-200/80 border-l-4 border-teal-700 p-4 rounded-r-xl space-y-2 text-xs sm:text-sm">
+          <div class="font-bold text-slate-900">📋 審查作業規範（共 14 題｜對照實證統計數據）：</div>
+          <ul class="list-disc list-inside space-y-1 text-slate-700">
+            <li><strong class="text-emerald-800">符合核心原則／統計表現優良</strong>（如 Q3、Q4、Q11、Q13 等）：直接蓋下綠色 <span class="px-1.5 py-0.5 bg-emerald-700 text-white rounded text-xs font-bold">放行</span> 印章。</li>
+            <li><strong class="text-red-800">違反寫題原則或跨文化語意斷裂</strong>（如 Q1 雙重問題、Q2 文化歧義反向失效、Q8 誇大負向字、Q9 因果複合、Q10 情境受限、Q12 假設句）：請先在題目中<strong>點擊標記出有問題的字詞</strong>，再蓋下紅色 <span class="px-1.5 py-0.5 bg-red-700 text-white rounded text-xs font-bold">不合格</span> 印章！</li>
+            <li><strong class="text-amber-800">精準標記計分</strong>：退件方向正確但未標記或未標到關鍵瑕疵字詞，將扣 <strong>3%</strong> 專業度；方向誤判將扣 <strong>10%</strong>。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-end">
+        <button type="button" onclick="toggleGuideModal(true)" class="px-5 py-3 rounded-xl border border-slate-400 text-slate-700 hover:bg-stone-200 font-bold text-sm transition cursor-pointer">
+          📖 查閱寫題檢核手冊
+        </button>
+        <button type="button" onclick="startGame()" class="px-7 py-3 rounded-xl bg-teal-800 hover:bg-teal-700 text-white font-bold text-base shadow-lg shadow-teal-900/30 transition transform hover:-translate-y-0.5 cursor-pointer">
+          開始審查作業 →
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 遊戲進行畫面（預設隱藏） -->
+    <section id="gameScreen" class="hidden w-full max-w-3xl my-6">
+      <div id="dossierCard" class="dossier-paper rounded-2xl p-5 sm:p-8 border-2 border-stone-300 overflow-hidden">
+
+        <!-- 印章落點容器 -->
+        <div id="stampContainer"></div>
+
+        <!-- 公文頂部標題列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-stone-800 pb-3 mb-5">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded">量表原文審查</span>
+            <h2 class="text-lg sm:text-2xl font-black serif-title text-slate-900">心理測驗編製審查局</h2>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono text-stone-600">
+            <span>題號：<strong id="docCode" class="text-slate-900">ITEM-01 / 14</strong></span>
+            <button type="button" onclick="toggleGuideModal(true)" class="ml-2 px-2.5 py-1 rounded bg-stone-200 hover:bg-stone-300 text-slate-800 font-sans font-semibold transition cursor-pointer">
+              寫題原則提示
+            </button>
+          </div>
+        </div>
+
+        <!-- 題目背景資訊列 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 text-xs">
+          <div class="bg-stone-200/70 px-3.5 py-2.5 rounded-lg border border-stone-300">
+            <span class="text-stone-500">實證統計指標（N = 313）：</span>
+            <span id="itemDimension" class="font-bold text-slate-800">rit = .43 ｜ 因素負荷量 λ = .45</span>
+          </div>
+          <div id="metaBox" onclick="toggleMetaSelection()" title="檢視目前累計正反向題比例" class="meta-clickable bg-stone-200/70 px-3.5 py-2.5 rounded-lg border border-stone-300 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-stone-500">題型與編製狀態：</span>
+              <span id="itemMeta" class="font-bold text-slate-800">正向題｜累計正反向比 1:0</span>
+            </div>
+            <span id="metaBadge" class="hidden text-[11px] font-bold bg-red-600 text-white px-2 py-0.5 rounded shrink-0">已標記</span>
+          </div>
+        </div>
+
+        <!-- 待審題目區（可點擊標記問題字詞） -->
+        <div class="bg-white/90 border-2 border-stone-300 rounded-xl p-5 sm:p-6 mb-4 shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-800">【Proactive Coping 量表原文】</span>
+            <span class="text-xs text-stone-500">👆 點擊有語病或違反寫題原則的字詞即可標記</span>
+          </div>
+          <div id="questionTokens" class="text-lg sm:text-2xl font-medium text-slate-900 leading-relaxed py-1">
+            <!-- JS 動態生成可點擊字詞 -->
+          </div>
+          <div id="selectedHint" class="mt-3 pt-2.5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="text-stone-600">
+              已標記可疑項目：<span id="selectedList" class="font-bold text-red-700">（尚未標記任何項目）</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnToggleStampPeek" onclick="toggleStampVisibility()" class="hidden text-teal-800 hover:text-teal-950 font-semibold bg-teal-100/80 hover:bg-teal-200/80 px-2.5 py-1 rounded transition cursor-pointer">
+                👁 淡化印章重讀題目
+              </button>
+              <button type="button" id="btnClearSel" onclick="clearSelections()" class="text-stone-500 hover:text-slate-800 underline px-2 py-1 cursor-pointer">清除標記</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 即時審查回饋橫幅與「返回上一題 / 下一題」按鈕 -->
+        <div id="instantFeedbackBox" class="hidden mb-4 p-4 rounded-xl border shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 flex-1">
+              <div id="instantFeedbackTitle" class="text-sm sm:text-base font-black"></div>
+              <p id="instantFeedbackDetail" class="text-xs sm:text-sm leading-relaxed opacity-95"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="btnPrevInFeedback" onclick="goToPrevQuestion()" class="px-3.5 py-2.5 rounded-xl border border-slate-400 bg-white/80 hover:bg-white text-slate-800 font-bold text-xs sm:text-sm transition cursor-pointer">
+                ← 上一題
+              </button>
+              <button type="button" id="btnNextQuestion" onclick="goToNextQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>下一題</span> <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部蓋章操作台（含返回上一題按鈕） -->
+        <div id="stampActionBar" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-stone-300">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnPrevQuestion" onclick="goToPrevQuestion()" class="hidden px-3.5 py-2.5 rounded-xl border border-stone-400 bg-stone-200/80 hover:bg-stone-300 text-slate-800 font-bold text-xs transition cursor-pointer">
+              ← 返回上一題
+            </button>
+            <span class="text-xs text-stone-600">
+              無瑕疵請勿標記並直接放行；有瑕疵請先標記字詞再退件。
+            </span>
+          </div>
+          <div class="flex items-center gap-3 justify-end">
+            <button type="button" id="btnReject" onclick="submitDecision(false)" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-red-700 hover:bg-red-600 active:scale-95 text-white font-black tracking-wider shadow-md border-b-4 border-red-900 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>✖</span> 蓋章：不合格
+            </button>
+            <button type="button" id="btnPass" onclick="submitDecision(true)" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white font-black tracking-wider shadow-md border-b-4 border-emerald-900 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>✔</span> 蓋章：放行
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. 結算成績單畫面（預設隱藏，提供篩選標籤與簡潔卡片讓 14 題重點明細一眼可見） -->
+    <section id="resultScreen" class="hidden w-full max-w-3xl dossier-paper rounded-2xl p-5 sm:p-7 border-2 border-stone-300 my-6">
+      <div class="border-b-2 border-stone-800 pb-4 mb-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-block bg-teal-900 text-teal-200 text-xs font-bold px-2.5 py-1 rounded mb-1">FINAL AUDIT REPORT</span>
+          <h2 class="text-xl sm:text-3xl font-black serif-title text-slate-900">心理測驗編製審查局｜結案評估報告</h2>
+        </div>
+        <div class="flex items-center gap-4 bg-stone-200/90 px-4 py-2 rounded-xl border border-stone-400">
+          <div class="text-center">
+            <div class="text-xs text-stone-600">最終專業度</div>
+            <div id="finalProf" class="text-2xl font-black text-teal-800">100%</div>
+          </div>
+          <div class="h-8 w-px bg-stone-400"></div>
+          <div class="text-center">
+            <div class="text-xs text-stone-600">審查等級</div>
+            <div id="finalRank" class="text-lg sm:text-xl font-black text-amber-700">首席心理計量師</div>
+          </div>
+        </div>
+      </div>
+
+      <p id="finalComment" class="text-xs sm:text-sm text-slate-700 bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-xl mb-4 leading-relaxed"></p>
+
+      <!-- 結案明細篩選與收合控制 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+          <span>📑 14 題逐題體檢與實證統計明細</span>
+          <span class="text-xs font-normal text-stone-500">（全卷 11正:3反，刪 Q2 後 11正:2反｜點擊任一題展開完整解析）</span>
+        </h3>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button type="button" id="filterAllBtn" onclick="setReportFilter('all')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">全部 (14)</button>
+          <button type="button" id="filterMissedBtn" onclick="setReportFilter('missed')" class="px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-slate-800 font-bold cursor-pointer">僅看扣分/失誤</button>
+        </div>
+      </div>
+
+      <div id="reviewList" class="space-y-2 max-h-[42vh] overflow-y-auto pr-1 mb-5">
+        <!-- JS 動態生成可收合精簡明細 -->
+      </div>
+
+      <div class="flex justify-end gap-3">
+        <button type="button" onclick="restartGame()" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg transition cursor-pointer">
+          ↻ 重新進行審查考核
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 寫題原則手冊彈窗 -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto">
+    <div class="bg-stone-50 text-slate-900 max-w-xl w-full rounded-2xl p-6 shadow-2xl border-2 border-stone-300">
+      <div class="flex items-center justify-between border-b border-stone-300 pb-3 mb-4">
+        <h3 class="text-lg font-black serif-title text-teal-900">📖 Paper 1 寫題原則 (a–p) 與 Paper 3 實證檢核準則</h3>
+        <button type="button" onclick="toggleGuideModal(false)" class="px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed text-slate-700 mb-5">
+        <div class="p-3 bg-white rounded-xl border border-stone-200">
+          <strong class="text-red-700 block mb-1">原則 (b) 維持單一中心主題</strong>
+          避免一題兩問或因果雙重陳述（如 Q1「喜歡主掌事情且會負起責任」、Q9「覺得會失敗＋不把期望訂太高」）。
+        </div>
+        <div class="p-3 bg-white rounded-xl border border-stone-200">
+          <strong class="text-red-700 block mb-1">原則 (g) 配合受試者文化與閱讀脈絡</strong>
+          跨文化引入時須檢視語意落差（如 Q2「順其自然」在華人文化具正向調適意涵，導致反向計分失效）。
+        </div>
+        <div class="p-3 bg-white rounded-xl border border-stone-200">
+          <strong class="text-red-700 block mb-1">原則 (c)(i) 避免模糊與極端負向字眼</strong>
+          避免「總是、沒有什麼、常常」等誇大或模糊詞彙（如 Q8「總是…沒有什麼可以阻攔我」）。
+        </div>
+        <div class="p-3 bg-white rounded-xl border border-stone-200">
+          <strong class="text-red-700 block mb-1">原則 (k)(n) 確保可作答性、不用假設句</strong>
+          避免限定特定情境或「若…」假設句（如 Q10「應徵工作時」對大學生經驗受限；Q12「若別人告訴我…」）。
+        </div>
+        <div class="p-3 bg-white rounded-xl border border-stone-200">
+          <strong class="text-teal-800 block mb-1">優良題項指標（原則 a、b、e）</strong>
+          語意清楚、簡短扼要且無負向字（如 Q11 直接被講義引為「清楚易懂」標準範例，Q4 負荷量高達 .78）。
+        </div>
+        <div class="p-3 bg-white rounded-xl border border-stone-200">
+          <strong class="text-teal-800 block mb-1">原則 (j) 正反向題比例與統計交叉驗證</strong>
+          全卷 14 題僅 3 題反向（Q2、Q9、Q14），刪去 Q2 後整體 Cronbach's α 由 .85 升至 .87。
+        </div>
+      </div>
+      <div class="text-right">
+        <button type="button" onclick="toggleGuideModal(false)" class="px-5 py-2 rounded-xl bg-teal-800 text-white font-bold text-sm hover:bg-teal-700 cursor-pointer">我瞭解了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頁尾版權 -->
+  <footer class="relative z-20 text-center text-[11px] text-slate-400 py-2 pointer-events-none">
+    心理測驗編製審查局 © Proactive Coping 量表 14 題品質檢核系統
+  </footer>
+
+  <script>
+    // 五大人格特質彩蛋資料（固定不變，確保兩局文案完全一致）
+    const bigFiveInfo = {
+      openness: {
+        title: "開放性 Openness to Experience",
+        desc: "反映個體對新奇事物、抽象思考、想像力與多元經驗的接納程度。高分者富好奇心與創造力。",
+        link: "🔗 與主動因應的關聯：高開放性者較能彈性地構思多種未來應對方案，將挑戰視為成長機會。"
+      },
+      conscientiousness: {
+        title: "嚴謹性 Conscientiousness",
+        desc: "衡量自律、組織能力、目標導向與責任感。高分者做事有條理、具高度計畫性與執行力。",
+        link: "🔗 與主動因應的關聯：嚴謹性是預測「事先規劃」與「資源累積」主動因應行為最強的人格指標。"
+      },
+      extraversion: {
+        title: "外向性 Extraversion",
+        desc: "代表社交活力、積極情緒與主動尋求外界互動的傾向。高分者健談、熱情且具行動力。",
+        link: "🔗 與主動因應的關聯：外向性高者更善於主動建立人際網絡，在壓力來臨前預先尋求工具性與情感性支持。"
+      },
+      agreeableness: {
+        title: "宜人性 Agreeableness",
+        desc: "反映信任、利他、合作與同理心程度。高分者重視人際和諧，願意協助他人並接受合作。",
+        link: "🔗 與主動因應的關聯：高宜人性有助於維持穩固的社會支持系統，使主動求助更加順暢。"
+      },
+      neuroticism: {
+        title: "神經質 Neuroticism",
+        desc: "衡量情緒穩定度與對負向情緒（焦慮、擔憂、易怒）的敏感性。低分者情緒較平穩冷靜。",
+        link: "🔗 與主動因應的關聯：高神經質者較易陷入反應式焦慮，而主動因應能有效緩衝其對未來不確定感的壓力。"
+      }
+    };
+    // 依據《Paper 3 (Proactive Coping Scale) 重點筆記與逐題檢視》（Wu, Chen, & Yao, 2008; N = 313 台灣大學生）
+    // 逐題對照 Paper 1 寫題原則 (a–p) 與實證統計數據（rit、EFA 因素負荷量 λ、刪題後 α、效標相關）
+    // 反向題為 Q2、Q9、Q14（共 3 題，其餘 11 題為正向題，全卷正反向比 11:3，刪 Q2 後為 11:2）
+    const questions = [
+      {
+        id: "ITEM-01",
+        dimension: "rit = .43 ｜ 因素負荷量 λ = .45",
+        polarity: "positive",
+        tokens: ["1. ", "我是一個", "喜歡主掌事情", "且", "會負起責任的", "人"],
+        flawIndices: [2, 3, 4],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "違反原則 (b) 單一中心主題（翻譯擴寫成雙重問題）",
+        explanation: "英文原題僅為簡短的 “I am a 'take charge' person.”，中文翻譯卻擴寫為「喜歡主掌事情」且「會負起責任」，形成一題兩問的雙重中心主題；若受試者喜歡主導但不願負責，填答時將產生矛盾，且「主掌」略帶強勢與社會期許意味（原則 p）。"
+      },
+      {
+        id: "ITEM-02",
+        dimension: "rit = -.09 ｜ 因素負荷量 λ = .01（建議刪除）",
+        polarity: "reverse",
+        tokens: ["2. ", "我盡量", "讓事情", "一切", "順其自然"],
+        flawIndices: [2, 3, 4],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "嚴重瑕疵｜違反原則 (g) 跨文化語意斷裂（反向計分失效）",
+        explanation: "【全卷最大亮點】本題原設為反向題，但未考量華人「順其自然／盡人事聽天命」的中庸調適智慧，受試者將其解讀為正向接納而非消極逃避！統計上平均數僅 2.29、呈正偏態（+0.44）、rit 為負值（-.09）、因素負荷量趨近於零（.01），反向計分後竟與自尊（-.13*）、樂觀（-.25**）呈負相關，刪除此題可使整體 Cronbach's α 由 .85 升至 .87。"
+      },
+      {
+        id: "ITEM-03",
+        dimension: "rit = .67 ｜ 因素負荷量 λ = .74（極優良）",
+        polarity: "positive",
+        tokens: ["3. ", "當達成", "某一目標後，", "我會尋找", "另一個", "更具挑戰的", "目標"],
+        flawIndices: [],
+        allowMetaMark: false,
+        isValid: true,
+        flawType: "優良題項（符合原則 a、b、e、k）",
+        explanation: "語意清楚易懂、聚焦於單一中心主題、無任何否定詞彙，精準測量前瞻性因應的核心目標追求特質；實證數據表現極佳（rit = .67，因素負荷量 λ = .74 為全量表次高）。"
+      },
+      {
+        id: "ITEM-04",
+        dimension: "rit = .71 ｜ 因素負荷量 λ = .78（全卷最高）",
+        polarity: "positive",
+        tokens: ["4. ", "我喜歡", "面對挑戰", "和", "克服障礙"],
+        flawIndices: [],
+        allowMetaMark: false,
+        isValid: true,
+        flawType: "優良題項（全卷題總相關與負荷量最高）",
+        explanation: "雖在原則 (b) 邊緣同時提及「面對挑戰」與「克服障礙」兩個動作，但兩者概念高度重疊且受試者反應高度一致，校正後題總相關（rit = .71）與因素負荷量（λ = .78）皆為全量表最高，為核心優質題項。"
+      },
+      {
+        id: "ITEM-05",
+        dimension: "rit = .65 ｜ 因素負荷量 λ = .71（整體良好）",
+        polarity: "positive",
+        tokens: ["5. ", "我有", "我的願景", "並且", "努力實踐", "他們"],
+        flawIndices: [],
+        allowMetaMark: false,
+        isValid: true,
+        flawType: "合格放行（僅極輕微原則 b/f 邊緣，統計表現優異）",
+        explanation: "雖「有願景」與「努力實踐」屬二階段行為（原則 b 邊緣），且中文「願景」較為書面化（英文原為 dreams），但整體語意仍清楚易懂，題總相關達 .65、因素負荷量高達 .71，實證表現優異可予保留放行。"
+      },
+      {
+        id: "ITEM-06",
+        dimension: "rit = .52 ｜ 因素負荷量 λ = .59（輕微模糊）",
+        polarity: "positive",
+        tokens: ["6. ", "儘管有", "許多挫折，", "我通常能", "成功得到", "想要的結果"],
+        flawIndices: [2, 3],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "違反原則 (c) 包含模糊頻率與程度字眼",
+        explanation: "題幹包含「許多」與「通常（usually）」等模糊的頻率與程度副詞，不同受試者對「通常」的基準認定可能不同（建議未來修訂時留意頻率副詞的精確性；不過本題在樣本中仍具穩健負荷量 .59）。"
+      },
+      {
+        id: "ITEM-07",
+        dimension: "rit = .54 ｜ 因素負荷量 λ = .60（句構偏長）",
+        polarity: "positive",
+        tokens: ["7. ", "我會設法", "針對", "如何獲致成功", "列出", "我所需要做的", "步驟"],
+        flawIndices: [1, 2, 3, 5],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "違反原則 (e)(f) 句構較長且「獲致」偏書面化",
+        explanation: "中文「針對如何獲致成功列出我所需要做的步驟」句構較長且「獲致」一詞較為書面化，依 Paper 1 簡短扼要（原則 e）與避免艱澀書面詞（原則 f）之建議，可精簡為「我會列出達成目標所需的步驟」。"
+      },
+      {
+        id: "ITEM-08",
+        dimension: "rit = .63 ｜ 因素負荷量 λ = .71",
+        polarity: "positive",
+        tokens: ["8. ", "我", "總是", "試圖想辦法", "克服困難，", "沒有什麼", "可以阻攔我"],
+        flawIndices: [2, 5, 6],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "違反原則 (b)(c)(i)(l) 雙子句、極端詞與負向字",
+        explanation: "一句包含兩個子句（想辦法克服＋沒有什麼能阻攔，原則 b）；使用「總是（always）」等絕對極端字眼，略偏誇大（原則 c、l）；且後半句夾帶負向字眼「沒有什麼（nothing）」（原則 i）。"
+      },
+      {
+        id: "ITEM-09",
+        dimension: "rit = .37 ｜ 因素負荷量 λ = .39（反向題）",
+        polarity: "reverse",
+        tokens: ["9. ", "我常常", "覺得自己", "會失敗，", "所以", "我不把期望", "訂得太高"],
+        flawIndices: [1, 2, 3, 4, 5, 6],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "違反原則 (b)(c)(i) 因果雙重陳述、模糊副詞與負向字",
+        explanation: "本題為反向題（累計正反向比 7:2），但題幹包含因果兩件事（「覺得會失敗」＋「不把期望訂得太高」，原則 b），同時含有模糊頻率詞「常常（often）」（原則 c）與負向字「不（don't）」（原則 i）。複合結構使因素負荷量（.39）偏弱，但因效標關聯效度很強（自尊 .46、憂鬱 -.42），作者仍建議保留。"
+      },
+      {
+        id: "ITEM-10",
+        dimension: "rit = .33 ｜ 因素負荷量 λ = .36（正向題最低）",
+        polarity: "positive",
+        tokens: ["10. ", "當我", "應徵工作時，", "我會想像", "我得到了", "這份工作"],
+        flawIndices: [1, 2, 5],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "明顯瑕疵｜違反原則 (k)(n) 特定情境限制可作答性",
+        explanation: "本題將情境限定於「應徵工作」的假設／特定經驗（原則 k、n），對於無求職經驗的大一、大二受試者（本研究平均年齡 20.35 歲）並非人人皆有可回答的經驗，導致校正後題總相關（.33）與因素負荷量（.36）為正向題中最低（建議改為「面臨重要面試或甄選時」）。"
+      },
+      {
+        id: "ITEM-11",
+        dimension: "rit = .58 ｜ 因素負荷量 λ = .63（講義標準範例）",
+        polarity: "positive",
+        tokens: ["11. ", "我能將", "阻力", "轉化為", "正向經驗"],
+        flawIndices: [],
+        allowMetaMark: false,
+        isValid: true,
+        flawType: "極優良（Paper 1 講義引用之標準範例）",
+        explanation: "簡短扼要、單一中心主題、語意明確且無任何負向字，直接被姚開屏與陳坤虎老師在《如何編製一份問卷》講義中引用為「清楚易懂」的標準範例（rit = .58，因素負荷量 λ = .63）。"
+      },
+      {
+        id: "ITEM-12",
+        dimension: "rit = .44 ｜ 因素負荷量 λ = .48",
+        polarity: "positive",
+        tokens: ["12. ", "若別人告訴我", "「我不可能辦到某件事」，", "我反而", "更會去", "執行它"],
+        flawIndices: [1, 2],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "違反原則 (n)(i) 假設性條件句與負向字眼",
+        explanation: "使用「若（If）……」假設性情境語句（原則 n），且句中夾帶負向字「不可能（can't）」（原則 i）；此外「別人說不可能我反而去做」可能混雜了心理抗拒／反抗心理（reactance），而非單純的前瞻性因應（負荷量 .48）。"
+      },
+      {
+        id: "ITEM-13",
+        dimension: "rit = .66 ｜ 因素負荷量 λ = .70（優良）",
+        polarity: "positive",
+        tokens: ["13. ", "當我", "碰到困難時，", "我會主動去", "解決它"],
+        flawIndices: [],
+        allowMetaMark: false,
+        isValid: true,
+        flawType: "優良題項（符合原則 a、b、e）",
+        explanation: "句構簡明、單一主題、無模糊或負向字眼，直接對應前瞻性因應的主動問題解決特質，實證統計指標表現優秀（rit = .66，因素負荷量 λ = .70）。"
+      },
+      {
+        id: "ITEM-14",
+        dimension: "rit = .44 ｜ 因素負荷量 λ = .45（反向題）",
+        polarity: "reverse",
+        tokens: ["14. ", "當我", "碰到問題時，", "我經常", "認為自己", "輸定了"],
+        flawIndices: [3, 5],
+        allowMetaMark: false,
+        isValid: false,
+        flawType: "輕微瑕疵｜違反原則 (c)(f) 模糊頻率詞與口語俗語",
+        explanation: "本題為全卷第 3 題反向題（全卷正反向比 11:3，刪 Q2 後為 11:2）。依 Paper 1 寫題原則，句中使用了模糊頻率詞「經常（usually）」（原則 c），且「輸定了」偏口語俗語（英文原為 no-win situation，原則 f）；但語意直覺易懂，作為反向題仍具穩定區辨力（rit = .44，負荷量 .45）。"
+      }
+    ];
+
+    // 根據固定題庫第 0..idx 題實際正反向題數計算精確比例文案（確保每局完全一致，第 2、9、14 題為反向題，最終 11:3）
+    function getCumulativeRatioMeta(index) {
+      let posCount = 0;
+      let revCount = 0;
+      for (let i = 0; i <= index; i++) {
+        if (questions[i].polarity === "positive") posCount++;
+        else revCount++;
+      }
+      const typeLabel = questions[index].polarity === "positive" ? "正向題" : "反向題（計分需反向轉換）";
+      return `${typeLabel}｜累計正反向比 ${posCount}:${revCount}`;
+    }
+
+    // 遊戲狀態（改用陣列儲存每題作答紀錄，支援返回上一題與重複檢視）
+    let currentIndex = 0;
+    let selectedTokenIndices = new Set();
+    let isMetaSelected = false;
+    let userRecords = new Array(questions.length).fill(null);
+    let reportFilter = "all";
+
+    // 五大人格彩蛋互動（僅點擊觸發 + 關閉冷卻鎖定，絕不遮擋按鈕）
+    const tooltip = document.getElementById("oceanTooltip");
+    const closeOceanBtn = document.getElementById("closeOceanTooltipBtn");
+    let tooltipCooldownUntil = 0;
+
+    function closeTooltip(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      tooltip.classList.add("hidden");
+      document.querySelectorAll(".ocean-watermark").forEach(w => w.classList.remove("active"));
+      tooltipCooldownUntil = Date.now() + 350;
+    }
+
+    closeOceanBtn.addEventListener("click", closeTooltip);
+
+    tooltip.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    document.addEventListener("click", () => {
+      if (!tooltip.classList.contains("hidden")) {
+        closeTooltip();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!tooltip.classList.contains("hidden")) {
+          closeTooltip();
+        }
+        const guideModal = document.getElementById("guideModal");
+        if (!guideModal.classList.contains("hidden")) {
+          toggleGuideModal(false);
+        }
+      }
+    });
+
+    document.querySelectorAll(".ocean-watermark").forEach(el => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (Date.now() < tooltipCooldownUntil) return;
+
+        const traitKey = el.getAttribute("data-trait");
+        const data = bigFiveInfo[traitKey];
+        if (!data) return;
+
+        if (el.classList.contains("active") && !tooltip.classList.contains("hidden")) {
+          closeTooltip();
+          return;
+        }
+
+        document.querySelectorAll(".ocean-watermark").forEach(w => w.classList.remove("active"));
+        el.classList.add("active");
+
+        document.getElementById("tooltipTitle").textContent = data.title;
+        document.getElementById("tooltipDesc").textContent = data.desc;
+        document.getElementById("tooltipLink").textContent = data.link;
+
+        tooltip.classList.remove("hidden");
+
+        // 精準定位且保留底部安全區，絕不遮擋右下角系統按鈕或中央主要操作鈕
+        const rect = el.getBoundingClientRect();
+        const cardWidth = Math.min(340, window.innerWidth - 32);
+        const cardHeight = 185;
+        const safeBottom = window.innerHeight - cardHeight - 96;
+        const topPos = Math.min(safeBottom, Math.max(76, rect.top));
+        const leftPos = Math.min(window.innerWidth - cardWidth - 16, Math.max(16, rect.left));
+        tooltip.style.top = `${topPos}px`;
+        tooltip.style.left = `${leftPos}px`;
+      });
+    });
+
+    // 說明手冊開關
+    function toggleGuideModal(show) {
+      const modal = document.getElementById("guideModal");
+      if (show) modal.classList.remove("hidden");
+      else modal.classList.add("hidden");
+    }
+
+    // 計算目前總專業度與已審題數
+    function calculateStats() {
+      let totalDelta = 0;
+      let answeredCount = 0;
+      userRecords.forEach(rec => {
+        if (rec) {
+          answeredCount++;
+          totalDelta += rec.delta;
+        }
+      });
+      const prof = Math.max(0, Math.min(100, 100 + totalDelta));
+      return { prof, answeredCount };
+    }
+
+    // 開始遊戲
+    function startGame() {
+      currentIndex = 0;
+      userRecords = new Array(questions.length).fill(null);
+      closeTooltip();
+      updateStatusUI();
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    // 渲染目前題目（若該題已作答過，支援返回檢視當時狀態並淡化印章）
+    function renderQuestion() {
+      selectedTokenIndices.clear();
+      isMetaSelected = false;
+
+      const stampContainer = document.getElementById("stampContainer");
+      stampContainer.innerHTML = "";
+      const peekBtn = document.getElementById("btnToggleStampPeek");
+      peekBtn.classList.add("hidden");
+      peekBtn.textContent = "👁 淡化印章重讀題目";
+
+      const metaBox = document.getElementById("metaBox");
+      metaBox.classList.remove("selected-meta");
+      document.getElementById("metaBadge").classList.add("hidden");
+
+      const q = questions[currentIndex];
+      const existingRec = userRecords[currentIndex];
+
+      document.getElementById("docCode").textContent = `${q.id} / ${questions.length}`;
+      document.getElementById("itemDimension").textContent = q.dimension;
+      document.getElementById("itemMeta").textContent = getCumulativeRatioMeta(currentIndex);
+
+      // 若已作答過，還原當時的標記
+      if (existingRec) {
+        existingRec.selectedIndices.forEach(i => selectedTokenIndices.add(i));
+        isMetaSelected = existingRec.isMetaSelected;
+        if (isMetaSelected) {
+          metaBox.classList.add("selected-meta");
+          document.getElementById("metaBadge").classList.remove("hidden");
+        }
+      }
+
+      const tokenContainer = document.getElementById("questionTokens");
+      tokenContainer.innerHTML = "";
+
+      q.tokens.forEach((word, idx) => {
+        const span = document.createElement("span");
+        span.textContent = word;
+        span.className = "token-word" + (selectedTokenIndices.has(idx) ? " selected-flaw" : "");
+        span.onclick = () => toggleToken(idx, span);
+        tokenContainer.appendChild(span);
+      });
+
+      updateSelectedListUI();
+
+      // 控制「返回上一題」按鈕顯示
+      const prevBtn = document.getElementById("btnPrevQuestion");
+      const prevInFbBtn = document.getElementById("btnPrevInFeedback");
+      if (currentIndex > 0) {
+        prevBtn.classList.remove("hidden");
+        prevInFbBtn.classList.remove("hidden");
+      } else {
+        prevBtn.classList.add("hidden");
+        prevInFbBtn.classList.add("hidden");
+      }
+
+      if (existingRec) {
+        renderStampElement(existingRec.userPassed, false);
+        showFeedbackBanner(existingRec);
+      } else {
+        document.getElementById("instantFeedbackBox").classList.add("hidden");
+        document.getElementById("stampActionBar").classList.remove("hidden");
+        document.getElementById("btnPass").disabled = false;
+        document.getElementById("btnReject").disabled = false;
+        document.getElementById("btnClearSel").classList.remove("hidden");
+      }
+    }
+
+    // 切換選取字詞
+    function toggleToken(idx, el) {
+      if (userRecords[currentIndex]) return;
+      if (selectedTokenIndices.has(idx)) {
+        selectedTokenIndices.delete(idx);
+        el.classList.remove("selected-flaw");
+      } else {
+        selectedTokenIndices.add(idx);
+        el.classList.add("selected-flaw");
+      }
+      updateSelectedListUI();
+    }
+
+    // 切換選取「題型與編製狀態欄」
+    function toggleMetaSelection() {
+      if (userRecords[currentIndex]) return;
+      isMetaSelected = !isMetaSelected;
+      const metaBox = document.getElementById("metaBox");
+      const metaBadge = document.getElementById("metaBadge");
+      if (isMetaSelected) {
+        metaBox.classList.add("selected-meta");
+        metaBadge.classList.remove("hidden");
+      } else {
+        metaBox.classList.remove("selected-meta");
+        metaBadge.classList.add("hidden");
+      }
+      updateSelectedListUI();
+    }
+
+    function clearSelections() {
+      if (userRecords[currentIndex]) return;
+      selectedTokenIndices.clear();
+      isMetaSelected = false;
+      document.querySelectorAll(".token-word").forEach(el => el.classList.remove("selected-flaw"));
+      document.getElementById("metaBox").classList.remove("selected-meta");
+      document.getElementById("metaBadge").classList.add("hidden");
+      updateSelectedListUI();
+    }
+
+    function updateSelectedListUI() {
+      const listEl = document.getElementById("selectedList");
+      const q = questions[currentIndex];
+      const items = Array.from(selectedTokenIndices).sort((a, b) => a - b).map(i => `「${q.tokens[i].trim()}」`);
+      if (isMetaSelected) {
+        items.push("【題型與編製狀態／正反向比例】");
+      }
+
+      if (items.length === 0) {
+        listEl.textContent = "（尚未標記任何項目）";
+        listEl.className = "font-medium text-stone-400";
+      } else {
+        listEl.textContent = items.join("、");
+        listEl.className = "font-bold text-red-700";
+      }
+    }
+
+    // 更新頂部狀態列
+    function updateStatusUI() {
+      const { prof, answeredCount } = calculateStats();
+      document.getElementById("progressText").textContent = answeredCount;
+      const profValEl = document.getElementById("profValue");
+      const profBarEl = document.getElementById("profBar");
+      profValEl.textContent = `${prof}%`;
+      profBarEl.style.width = `${prof}%`;
+
+      if (prof >= 75) {
+        profBarEl.className = "h-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-300";
+        profValEl.className = "font-bold text-emerald-300";
+      } else if (prof >= 45) {
+        profBarEl.className = "h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300";
+        profValEl.className = "font-bold text-amber-300";
+      } else {
+        profBarEl.className = "h-full bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-300";
+        profValEl.className = "font-bold text-rose-400";
+      }
+    }
+
+    // 繪製印章（保留原有紅色不合格印章動畫，並支援點擊切換淡化）
+    function renderStampElement(isPass, withShake) {
+      const stampContainer = document.getElementById("stampContainer");
+      stampContainer.innerHTML = "";
+
+      const stamp = document.createElement("div");
+      stamp.id = "activeStampMark";
+      stamp.className = `stamp-mark ${isPass ? "stamp-pass" : "stamp-reject"}`;
+      stamp.textContent = isPass ? "合 格 放 行" : "不 合 格";
+      stamp.title = "點擊印章可切換淡化／顯示，方便重讀下方題目文字";
+      stamp.onclick = () => toggleStampVisibility();
+      stampContainer.appendChild(stamp);
+
+      const peekBtn = document.getElementById("btnToggleStampPeek");
+      peekBtn.classList.remove("hidden");
+      peekBtn.textContent = "👁 淡化印章重讀題目";
+
+      if (withShake) {
+        const card = document.getElementById("dossierCard");
+        card.classList.remove("shake-desk");
+        void card.offsetWidth;
+        card.classList.add("shake-desk");
+      }
+    }
+
+    // 切換印章淡化／顯示
+    function toggleStampVisibility() {
+      const stamp = document.getElementById("activeStampMark");
+      const peekBtn = document.getElementById("btnToggleStampPeek");
+      if (!stamp) return;
+      const isHidden = stamp.classList.toggle("stamp-peek-hidden");
+      peekBtn.textContent = isHidden ? "🔖 恢復顯示印章" : "👁 淡化印章重讀題目";
+    }
+
+    function showFeedbackBanner(rec) {
+      document.getElementById("stampActionBar").classList.add("hidden");
+      document.getElementById("btnClearSel").classList.add("hidden");
+
+      const fbBox = document.getElementById("instantFeedbackBox");
+      const fbTitleEl = document.getElementById("instantFeedbackTitle");
+      const fbDetailEl = document.getElementById("instantFeedbackDetail");
+      const nextBtn = document.getElementById("btnNextQuestion");
+
+      fbTitleEl.textContent = rec.feedbackTitle;
+      fbDetailEl.textContent = `💡 心理計量解析：${rec.question.explanation}`;
+      fbBox.className = `mb-4 p-4 rounded-xl border shadow-sm ${
+        rec.isPerfect
+          ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+          : rec.isCorrect
+            ? "bg-amber-50 border-amber-400 text-amber-950"
+            : "bg-red-50 border-red-400 text-red-950"
+      }`;
+
+      nextBtn.innerHTML = currentIndex < questions.length - 1
+        ? `<span>下一題（${currentIndex + 2} / ${questions.length}）</span> <span>→</span>`
+        : `<span>查看結案評估報告</span> <span>→</span>`;
+
+      fbBox.classList.remove("hidden");
+    }
+
+    // 提交審查決定（沿用標記計分規則：方向正確但未標記或未標到關鍵字扣 3%，方向誤判扣 10%）
+    function submitDecision(isPass) {
+      if (userRecords[currentIndex]) return;
+
+      document.getElementById("btnPass").disabled = true;
+      document.getElementById("btnReject").disabled = true;
+
+      const q = questions[currentIndex];
+      renderStampElement(isPass, true);
+
+      let isCorrect = false;
+      let isPerfect = false;
+      let delta = 0;
+      let feedbackTitle = "";
+
+      const hasAnyMark = selectedTokenIndices.size > 0 || isMetaSelected;
+
+      if (q.isValid && isPass) {
+        if (!hasAnyMark) {
+          isCorrect = true;
+          isPerfect = true;
+          feedbackTitle = "✔ 審查精準！本題符合測驗編製規範，准予放行。";
+        } else {
+          isCorrect = true;
+          isPerfect = false;
+          delta = -3;
+          feedbackTitle = "✔ 放行方向正確，但本題無瑕疵卻標記了可疑項目（專業度 -3%）。";
+        }
+      } else if (!q.isValid && !isPass) {
+        const hitTokenFlaw = q.flawIndices.some(idx => selectedTokenIndices.has(idx));
+        const hitMetaFlaw = q.allowMetaMark && isMetaSelected;
+
+        if (hitTokenFlaw || hitMetaFlaw) {
+          isCorrect = true;
+          isPerfect = true;
+          feedbackTitle = `✔ 精準抓出瑕疵！違反【${q.flawType}】，退回修改。`;
+        } else {
+          isCorrect = true;
+          isPerfect = false;
+          delta = -3;
+          feedbackTitle = `⚠️ 退件方向正確，但未標記到關鍵瑕疵字詞（專業度 -3%）。違反【${q.flawType}】。`;
+        }
+      } else if (q.isValid && !isPass) {
+        isCorrect = false;
+        isPerfect = false;
+        delta = -10;
+        feedbackTitle = "✖ 誤判！這是一題編製良好的題目，不應退件（專業度 -10%）。";
+      } else {
+        isCorrect = false;
+        isPerfect = false;
+        delta = -10;
+        feedbackTitle = `✖ 疏失！本題存在【${q.flawType}】卻被放行（專業度 -10%）。`;
+      }
+
+      const rec = {
+        question: q,
+        userPassed: isPass,
+        selectedIndices: Array.from(selectedTokenIndices),
+        isMetaSelected,
+        userSelected: Array.from(selectedTokenIndices).map(i => q.tokens[i]),
+        isCorrect,
+        isPerfect,
+        delta,
+        feedbackTitle
+      };
+
+      userRecords[currentIndex] = rec;
+      updateStatusUI();
+      showFeedbackBanner(rec);
+    }
+
+    // 返回上一題
+    function goToPrevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    // 手動點擊「下一題」
+    function goToNextQuestion() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showFinalReport();
+      }
+    }
+
+    // 設定結案報告篩選（全部 / 僅看扣分失誤）
+    function setReportFilter(mode) {
+      reportFilter = mode;
+      const allBtn = document.getElementById("filterAllBtn");
+      const missedBtn = document.getElementById("filterMissedBtn");
+      if (mode === "all") {
+        allBtn.className = "px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold cursor-pointer";
+        missedBtn.className = "px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-slate-800 font-bold cursor-pointer";
+      } else {
+        missedBtn.className = "px-2.5 py-1 rounded-lg bg-red-700 text-white font-bold cursor-pointer";
+        allBtn.className = "px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-slate-800 font-bold cursor-pointer";
+      }
+      renderReportList();
+    }
+
+    function renderReportList() {
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = "";
+
+      const filtered = userRecords.filter(rec => {
+        if (!rec) return false;
+        if (reportFilter === "missed") return rec.delta < 0;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        reviewList.innerHTML = `<div class="p-4 text-center text-sm text-emerald-800 bg-emerald-50 rounded-xl border border-emerald-200 font-bold">🎉 太厲害了！本局沒有任何扣分或失誤題目！</div>`;
+        return;
+      }
+
+      filtered.forEach((rec) => {
+        const q = rec.question;
+        const fullSentence = q.tokens.map((t, idx) =>
+          q.flawIndices.includes(idx)
+            ? `<span class="bg-red-100 text-red-800 font-bold px-1 rounded underline decoration-red-500">${t}</span>`
+            : t
+        ).join("");
+
+        const polarityTag = q.polarity === "reverse" ? "反向題" : "正向題";
+
+        const badgeText = rec.delta === 0
+          ? "✔ 滿分通過 (0%)"
+          : rec.isCorrect
+            ? `⚠️ 標記扣分 (${rec.delta}%)`
+            : `✖ 判定失誤 (${rec.delta}%)`;
+
+        const badgeStyle = rec.delta === 0
+          ? "text-emerald-700 bg-emerald-100"
+          : rec.isCorrect
+            ? "text-amber-800 bg-amber-100"
+            : "text-red-700 bg-red-100";
+
+        const detailsEl = document.createElement("details");
+        detailsEl.className = `rounded-xl border transition ${rec.delta === 0 ? "bg-white/95 border-stone-300" : "bg-amber-50/60 border-amber-300"}`;
+        if (rec.delta < 0) detailsEl.open = true;
+
+        detailsEl.innerHTML = `
+          <summary class="list-none cursor-pointer px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-stone-100/80 rounded-xl">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-white shrink-0">${q.id}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 font-semibold shrink-0">${polarityTag}</span>
+              <span class="text-xs font-bold ${q.isValid ? "text-emerald-800" : "text-red-800"} truncate">
+                ${q.isValid ? "合格放行" : q.flawType}
+              </span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded ${badgeStyle}">${badgeText}</span>
+              <span class="text-xs text-stone-400">▾</span>
+            </div>
+          </summary>
+          <div class="px-3.5 pb-3 pt-1 border-t border-stone-200/80 space-y-1.5">
+            <p class="text-xs sm:text-sm font-medium text-slate-900">${fullSentence}</p>
+            <p class="text-xs text-slate-600 leading-relaxed bg-stone-100 p-2 rounded-lg">
+              <strong>💡 心理計量解析：</strong>${q.explanation}
+            </p>
+          </div>
+        `;
+        reviewList.appendChild(detailsEl);
+      });
+    }
+
+    // 顯示結算成績單
+    function showFinalReport() {
+      closeTooltip();
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      const { prof } = calculateStats();
+      const perfectCount = userRecords.filter(r => r && r.delta === 0).length;
+      document.getElementById("finalProf").textContent = `${prof}%`;
+
+      let rank = "";
+      let comment = "";
+      if (prof === 100) {
+        rank = "首席心理計量師";
+        comment = `完美無瑕！你在 Proactive Coping 量表 14 題中全數精準判定且完整標記關鍵瑕疵，最終心理學專業度高達 100%！你對主動因應量表原文與測驗編製寫題原則掌握極佳！`;
+      } else if (prof >= 80) {
+        rank = "資深測驗審查官";
+        comment = `表現非常優秀！你在 14 題中有 ${perfectCount} 題拿下滿分，最終專業度為 ${prof}%。你已掌握絕大部分測驗編製原則，只要再留意精準標記瑕疵字詞，就能達到滿分水準！`;
+      } else {
+        rank = "見習量表編製員";
+        comment = `辛苦了！你在 14 題中有 ${perfectCount} 題拿下滿分，最終專業度為 ${prof}%。翻譯心理量表常藏有雙重問題、極端字眼或英文直譯痕跡，快展開下方 14 題明細查看心理計量解析！`;
+      }
+
+      document.getElementById("finalRank").textContent = rank;
+      document.getElementById("finalComment").textContent = comment;
+
+      reportFilter = "all";
+      setReportFilter("all");
+    }
+  </script>
+</body>
+</html>
