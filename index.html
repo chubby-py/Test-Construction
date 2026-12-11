@@ -36,8 +36,8 @@
       font-family: 'Noto Serif TC', serif;
     }
 
-    /* 背景五大人格半透明浮水印 */
-    .big-five-bg {
+    /* 背景PCS半透明浮水印 */
+    .pcs-bg {
       position: fixed;
       inset: 0;
       z-index: 10;
@@ -46,7 +46,7 @@
       pointer-events: auto;
     }
 
-    .ocean-watermark {
+    .pcs-watermark {
       position: absolute;
       font-family: 'Noto Serif TC', serif;
       font-weight: 900;
@@ -61,8 +61,8 @@
       pointer-events: auto;
     }
 
-    .ocean-watermark:hover,
-    .ocean-watermark.active {
+    .pcs-watermark:hover,
+    .pcs-watermark.active {
       color: rgba(56, 189, 248, 0.72);
       background: rgba(15, 23, 42, 0.65);
       transform: scale(1.04);
@@ -200,44 +200,123 @@
       background: rgba(100, 116, 139, 0.5);
       border-radius: 9999px;
     }
+
+    /* 手機版響應式適應（不影響桌機版外觀，僅於 <= 640px 生效） */
+    @media (max-width: 640px) {
+      html, body {
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+
+      /* 防止背景PCS浮水印撐出橫向捲軸 */
+      .pcs-watermark {
+        max-width: 46vw;
+        word-break: break-word;
+        padding: 6px 8px;
+        font-size: 0.95rem !important;
+      }
+
+      /* 確保所有互動元素符合 >= 44px 觸控目標與觸控友善回饋 */
+      button,
+      .token-word,
+      .meta-clickable,
+      #reviewList summary {
+        min-height: 44px;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* 蓋章主操作鈕加大觸控區域至 52px */
+      #btnReject,
+      #btnPass {
+        min-height: 52px;
+        font-size: 1rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+
+      .token-word {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 11px;
+        margin: 4px 3px;
+        font-size: 1.05rem;
+      }
+
+      .token-word:active,
+      .meta-clickable:active,
+      button:active {
+        transform: scale(0.97);
+      }
+
+      /* 頂部進度與專業度卡片在手機上改為全寬上下排列 */
+      header > div {
+        width: 100%;
+        min-width: 0 !important;
+      }
+
+      /* 印章在手機螢幕上自適應縮放不裁切 */
+      .stamp-mark {
+        font-size: 1.85rem;
+        padding: 0.3rem 1rem;
+        min-height: 52px;
+        white-space: nowrap;
+      }
+
+      /* 回饋橫幅按鈕在手機上並排占滿寬度方便點擊 */
+      #instantFeedbackBox .shrink-0 {
+        width: 100%;
+        display: flex;
+      }
+      #instantFeedbackBox .shrink-0 button {
+        flex: 1;
+      }
+
+      /* PCS小知識彈窗在手機上寬度自適應 */
+      #pcsTooltip {
+        left: 12px !important;
+        right: 12px !important;
+        max-width: calc(100vw - 24px) !important;
+      }
+    }
   </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen relative">
 
-  <!-- 背景五大人格彩蛋層 -->
-  <div class="big-five-bg" id="oceanBg">
-    <!-- 開放性 Openness -->
-    <div class="ocean-watermark text-xl sm:text-3xl md:text-4xl top-[12%] left-[2%]"
-         data-trait="openness">
-      OPENNESS<br><span class="text-sm sm:text-lg">開放性</span>
+  <!-- 背景 Proactive Coping / PCS 彩蛋層 -->
+  <div class="pcs-bg" id="pcsBg">
+    <!-- PCS pcsA -->
+    <div class="pcs-watermark text-xl sm:text-3xl md:text-4xl top-[12%] left-[2%]"
+         data-trait="pcsA">
+      PROACTIVE<br><span class="text-sm sm:text-lg">前瞻性</span>
     </div>
-    <!-- 嚴謹性 Conscientiousness -->
-    <div class="ocean-watermark text-xl sm:text-3xl md:text-4xl top-[12%] right-[2%] text-right"
-         data-trait="conscientiousness">
-      CONSCIENTIOUSNESS<br><span class="text-sm sm:text-lg">嚴謹性</span>
+    <!-- PCS pcsB -->
+    <div class="pcs-watermark text-xl sm:text-3xl md:text-4xl top-[12%] right-[2%] text-right"
+         data-trait="pcsB">
+      COPING<br><span class="text-sm sm:text-lg">因應</span>
     </div>
-    <!-- 神經質 Neuroticism -->
-    <div class="ocean-watermark text-lg sm:text-2xl md:text-3xl top-[9.5%] left-[50%] -translate-x-1/2 text-center"
-         data-trait="neuroticism">
-      NEUROTICISM<br><span class="text-xs sm:text-base block">神經質</span>
+    <!-- PCS pcsE -->
+    <div class="pcs-watermark text-lg sm:text-2xl md:text-3xl top-[9.5%] left-[50%] -translate-x-1/2 text-center"
+         data-trait="pcsE">
+      PCS<br><span class="text-xs sm:text-base block">前瞻性因應量表</span>
     </div>
-    <!-- 外向性 Extraversion -->
-    <div class="ocean-watermark text-xl sm:text-3xl md:text-4xl bottom-[4%] left-[2%]"
-         data-trait="extraversion">
-      EXTRAVERSION<br><span class="text-sm sm:text-lg">外向性</span>
+    <!-- PCS pcsC -->
+    <div class="pcs-watermark text-xl sm:text-3xl md:text-4xl bottom-[4%] left-[2%]"
+         data-trait="pcsC">
+      PROACTIVE COPING<br><span class="text-sm sm:text-lg">前瞻性因應</span>
     </div>
-    <!-- 宜人性 Agreeableness（預留右側邊距避開系統右下角按鈕） -->
-    <div class="ocean-watermark text-xl sm:text-3xl md:text-4xl bottom-[11%] sm:bottom-[10%] right-[2%] text-right"
-         data-trait="agreeableness">
-      AGREEABLENESS<br><span class="text-sm sm:text-lg">宜人性</span>
+    <!-- PCS pcsD（預留右側邊距避開系統右下角按鈕） -->
+    <div class="pcs-watermark text-xl sm:text-3xl md:text-4xl bottom-[11%] sm:bottom-[10%] right-[2%] text-right"
+         data-trait="pcsD">
+      PCS<br><span class="text-sm sm:text-lg">Proactive Coping Scale</span>
     </div>
   </div>
 
-  <!-- 五大人格彩蛋提示卡（僅點擊開啟，位置安全不遮擋主要操作按鈕，點 ✕ 立即關閉並鎖定冷卻） -->
-  <div id="oceanTooltip" class="fixed z-[100] hidden max-w-xs sm:max-w-sm bg-slate-900/95 border-2 border-sky-400/80 text-slate-100 p-4 rounded-xl shadow-2xl backdrop-blur-md pointer-events-auto">
+  <!-- PCS彩蛋提示卡（僅點擊開啟，位置安全不遮擋主要操作按鈕，點 ✕ 立即關閉並鎖定冷卻） -->
+  <div id="pcsTooltip" class="fixed z-[100] hidden max-w-xs sm:max-w-sm bg-slate-900/95 border-2 border-sky-400/80 text-slate-100 p-4 rounded-xl shadow-2xl backdrop-blur-md pointer-events-auto">
     <div class="flex items-center justify-between gap-3 border-b border-slate-700 pb-2 mb-2">
       <span id="tooltipTitle" class="font-bold text-sky-300 text-base serif-title"></span>
-      <button type="button" id="closeOceanTooltipBtn" aria-label="關閉人格解析" class="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-red-600 text-slate-200 hover:text-white text-sm font-bold transition cursor-pointer">✕</button>
+      <button type="button" id="closepcsTooltipBtn" aria-label="關閉 PCS 解析" class="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-red-600 text-slate-200 hover:text-white text-sm font-bold transition cursor-pointer">✕</button>
     </div>
     <p id="tooltipDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
     <p id="tooltipLink" class="text-xs text-teal-300 mt-2 font-medium"></p>
@@ -256,7 +335,7 @@
     </div>
 
     <div class="hidden md:flex items-center gap-2 text-xs text-slate-300 bg-slate-900/75 px-3 py-1.5 rounded-full border border-slate-700 pointer-events-auto">
-      <span>💡 彩蛋提示：點擊背景的「五大人格特質（OCEAN）」可查看心理學小知識</span>
+      <span>💡 彩蛋提示：點擊背景的「Proactive Coping / PCS」可查看心理學小知識</span>
     </div>
 
     <div class="flex items-center gap-3 bg-slate-900/85 border border-slate-700/80 px-4 py-2 rounded-xl shadow-lg backdrop-blur-md min-w-[210px] pointer-events-auto">
@@ -289,14 +368,14 @@
 
       <div class="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed mb-8">
         <p class="font-semibold text-slate-900">
-          歡迎報到，審查員！本局今日收到 Wu、Chen 與 Yao (2008) 驗證之<span class="text-teal-800 font-bold underline decoration-teal-500/50">「前瞻性因應量表（Proactive Coping Scale, PCS）」</span>中文版全卷 14 題，請依據 Paper 1《如何編製一份問卷》之 16 項寫題原則進行逐題品質體檢。
+          歡迎報到，審查員！本局今日收到 Wu、Chen 與 Yao (2008) 驗證之<span class="text-teal-800 font-bold underline decoration-teal-500/50">「前瞻性因應量表（Proactive Coping Scale, PCS）」</span>中文版全卷 14 題，請依據 Paper 1《如何編製一份問卷》之 16 項寫題原則進行逐題品質檢核。本卷共 14 題：合格、保留 13 題，建議刪除 1 題（Q2）。其中 Q1、Q5、Q6、Q7、Q8、Q9、Q10、Q12、Q14 有輕微瑕疵，未來修訂時優化寫法。<br>合格標準：rit ≥ .30、λ ≥ .40，而且沒有致命問題，才算合格。rit ≥ .30 見 Nunnally & Bernstein (1994)；λ ≥ .40 見 Stevens (1992) 與 Hair et al. (2006)。Paper 1 的原則是題目要看多個指標一起判斷，不能只看一個數字。Q9 λ .39、Q10 λ .36 略低於 .40，但 rit 仍在 .30 以上，且有其他證據支持，依多指標原則保留。合格不是指完美，是指可以留下來用。。統計數據來自 Wu, Chen, & Yao (2008)，N=313 名台灣大學生；rit = 校正後題總相關，λ = 因素負荷量，* = 反向計分題。</p><p class="text-xs text-slate-600">本網站是心理測驗編製與題目審查的學習／互動展示工具，修訂量表仍需經過預試、項目分析、信效度檢驗與常模／文化適用性評估，不可只憑單一題目刪改，也不可用來做臨床診斷推論。
         </p>
         <div class="bg-stone-200/80 border-l-4 border-teal-700 p-4 rounded-r-xl space-y-2 text-xs sm:text-sm">
           <div class="font-bold text-slate-900">📋 審查作業規範（共 14 題｜對照實證統計數據）：</div>
           <ul class="list-disc list-inside space-y-1 text-slate-700">
-            <li><strong class="text-emerald-800">符合核心原則／統計表現優良</strong>（如 Q3、Q4、Q11、Q13 等）：直接蓋下綠色 <span class="px-1.5 py-0.5 bg-emerald-700 text-white rounded text-xs font-bold">放行</span> 印章。</li>
-            <li><strong class="text-red-800">違反寫題原則或跨文化語意斷裂</strong>（如 Q1 雙重問題、Q2 文化歧義反向失效、Q8 誇大負向字、Q9 因果複合、Q10 情境受限、Q12 假設句）：請先在題目中<strong>點擊標記出有問題的字詞</strong>，再蓋下紅色 <span class="px-1.5 py-0.5 bg-red-700 text-white rounded text-xs font-bold">不合格</span> 印章！</li>
-            <li><strong class="text-amber-800">精準標記計分</strong>：退件方向正確但未標記或未標到關鍵瑕疵字詞，將扣 <strong>3%</strong> 專業度；方向誤判將扣 <strong>10%</strong>。</li>
+            <li><strong class="text-emerald-800">完全合格的好題（Q3、Q4、Q11、Q13）</strong>：直接蓋合格章放行。</li><li><strong class="text-amber-800">輕微瑕疵題需修改保留（Q1、Q5、Q6、Q7、Q8、Q9、Q10、Q12、Q14）</strong>：先標出寫得不好的地方，沒標會扣分，標完再蓋下綠色 <span class="px-1.5 py-0.5 bg-emerald-700 text-white rounded text-xs font-bold">放行</span> 印章。</li>
+            <li><strong class="text-red-800">嚴重瑕疵題，建議刪除（僅 Q2：文化歧義、反向計分失效，建議刪除）</strong>：請先在題目中<strong>點擊標記出有問題的字詞</strong>，沒標會扣分，標完再蓋下紅色 <span class="px-1.5 py-0.5 bg-red-700 text-white rounded text-xs font-bold">不合格</span> 印章！</li>
+            <li><strong class="text-amber-800">精準標記計分</strong>：輕微瑕疵題或嚴重瑕疵題蓋章方向正確但未標記或未標到關鍵瑕疵字詞，將扣 <strong>3%</strong> 專業度；完全合格的好題若標記字詞，也將扣 <strong>3%</strong> 專業度；方向誤判將扣 <strong>10%</strong>。</li>
           </ul>
         </div>
       </div>
@@ -394,7 +473,7 @@
               ← 返回上一題
             </button>
             <span class="text-xs text-stone-600">
-              無瑕疵請勿標記並直接放行；有瑕疵請先標記字詞再退件。
+              完全合格直接放行；輕微瑕疵先標再放行；嚴重瑕疵先標再退件，沒標扣分。
             </span>
           </div>
           <div class="flex items-center gap-3 justify-end">
@@ -460,8 +539,8 @@
   <!-- 寫題原則手冊彈窗 -->
   <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto">
     <div class="bg-stone-50 text-slate-900 max-w-xl w-full rounded-2xl p-6 shadow-2xl border-2 border-stone-300">
-      <div class="flex items-center justify-between border-b border-stone-300 pb-3 mb-4">
-        <h3 class="text-lg font-black serif-title text-teal-900">📖 Paper 1 寫題原則 (a–p) 與 Paper 3 實證檢核準則</h3>
+      <div class="flex flex-wrap items-center justify-between border-b border-stone-300 pb-3 mb-4">
+        <h3 class="text-lg font-black serif-title text-teal-900">📖 Paper 1 寫題原則 (a–p) 與 Paper 3 實證檢核準則</h3><p class="text-xs text-slate-600 leading-relaxed w-full">要求題目必須清楚易懂（a）、維持單一中心主題（b）、避免模糊陳述（c）、避免雙重否定（d）、簡短扼要（e）、避免困難字彙或俗語（f）、配合受試者閱讀能力（g）與生理能力（h）、盡量避免負向字（i）、正反向題最好各半（j）、確保受試者可圈選（k）、避免太普遍或太不可能的陳述（l）、避免敏感隱私問題（m）、不用假設或猜測語句（n）、避免暗示性字眼（o），以及避免社會期許效應（p）。</p>
         <button type="button" onclick="toggleGuideModal(false)" class="px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-sm font-bold cursor-pointer">✕</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed text-slate-700 mb-5">
@@ -470,8 +549,8 @@
           避免一題兩問或因果雙重陳述（如 Q1「喜歡主掌事情且會負起責任」、Q9「覺得會失敗＋不把期望訂太高」）。
         </div>
         <div class="p-3 bg-white rounded-xl border border-stone-200">
-          <strong class="text-red-700 block mb-1">原則 (g) 配合受試者文化與閱讀脈絡</strong>
-          跨文化引入時須檢視語意落差（如 Q2「順其自然」在華人文化具正向調適意涵，導致反向計分失效）。
+          <strong class="text-red-700 block mb-1">原則（g）配合受試者閱讀能力(文化差異)</strong>
+          因文化差異引入時須檢視語意落差（如 Q2「順其自然」在華人文化具正向調適意涵，導致反向計分失效）。
         </div>
         <div class="p-3 bg-white rounded-xl border border-stone-200">
           <strong class="text-red-700 block mb-1">原則 (c)(i) 避免模糊與極端負向字眼</strong>
@@ -502,32 +581,32 @@
   </footer>
 
   <script>
-    // 五大人格特質彩蛋資料（固定不變，確保兩局文案完全一致）
-    const bigFiveInfo = {
-      openness: {
-        title: "開放性 Openness to Experience",
-        desc: "反映個體對新奇事物、抽象思考、想像力與多元經驗的接納程度。高分者富好奇心與創造力。",
-        link: "🔗 與主動因應的關聯：高開放性者較能彈性地構思多種未來應對方案，將挑戰視為成長機會。"
+    // PCS特質彩蛋資料（固定不變，確保兩局文案完全一致）
+    const pcsInfo = {
+      pcsA: {
+        title: "",
+        desc: "前瞻性因應（Proactive Coping）是在壓力還沒發生之前，先累積資源、設定有挑戰的目標，把未來的要求看成挑戰而不是威脅。跟壓力發生後才處理的一般因應不一樣，它是往前看、先準備。\n這份遊戲審的是前瞻性因應量表（Proactive Coping Scale, PCS），原版是 Greenglass 等人（1999）編的，共 14 題、單一因素、5 點量表。Wu、Chen 與 Yao（2008）拿它在 313 位台灣大學生身上驗證，整體 Cronbach's α .85，只有第 2 題「我盡量讓事情一切順其自然」因為文化差異失效，刪掉後 α 升到 .87。",
+        link: ""
       },
-      conscientiousness: {
-        title: "嚴謹性 Conscientiousness",
-        desc: "衡量自律、組織能力、目標導向與責任感。高分者做事有條理、具高度計畫性與執行力。",
-        link: "🔗 與主動因應的關聯：嚴謹性是預測「事先規劃」與「資源累積」主動因應行為最強的人格指標。"
+      pcsB: {
+        title: "",
+        desc: "前瞻性因應（Proactive Coping）是在壓力還沒發生之前，先累積資源、設定有挑戰的目標，把未來的要求看成挑戰而不是威脅。跟壓力發生後才處理的一般因應不一樣，它是往前看、先準備。\n這份遊戲審的是前瞻性因應量表（Proactive Coping Scale, PCS），原版是 Greenglass 等人（1999）編的，共 14 題、單一因素、5 點量表。Wu、Chen 與 Yao（2008）拿它在 313 位台灣大學生身上驗證，整體 Cronbach's α .85，只有第 2 題「我盡量讓事情一切順其自然」因為文化差異失效，刪掉後 α 升到 .87。",
+        link: ""
       },
-      extraversion: {
-        title: "外向性 Extraversion",
-        desc: "代表社交活力、積極情緒與主動尋求外界互動的傾向。高分者健談、熱情且具行動力。",
-        link: "🔗 與主動因應的關聯：外向性高者更善於主動建立人際網絡，在壓力來臨前預先尋求工具性與情感性支持。"
+      pcsC: {
+        title: "",
+        desc: "前瞻性因應（Proactive Coping）是在壓力還沒發生之前，先累積資源、設定有挑戰的目標，把未來的要求看成挑戰而不是威脅。跟壓力發生後才處理的一般因應不一樣，它是往前看、先準備。\n這份遊戲審的是前瞻性因應量表（Proactive Coping Scale, PCS），原版是 Greenglass 等人（1999）編的，共 14 題、單一因素、5 點量表。Wu、Chen 與 Yao（2008）拿它在 313 位台灣大學生身上驗證，整體 Cronbach's α .85，只有第 2 題「我盡量讓事情一切順其自然」因為文化差異失效，刪掉後 α 升到 .87。",
+        link: ""
       },
-      agreeableness: {
-        title: "宜人性 Agreeableness",
-        desc: "反映信任、利他、合作與同理心程度。高分者重視人際和諧，願意協助他人並接受合作。",
-        link: "🔗 與主動因應的關聯：高宜人性有助於維持穩固的社會支持系統，使主動求助更加順暢。"
+      pcsD: {
+        title: "",
+        desc: "前瞻性因應（Proactive Coping）是在壓力還沒發生之前，先累積資源、設定有挑戰的目標，把未來的要求看成挑戰而不是威脅。跟壓力發生後才處理的一般因應不一樣，它是往前看、先準備。\n這份遊戲審的是前瞻性因應量表（Proactive Coping Scale, PCS），原版是 Greenglass 等人（1999）編的，共 14 題、單一因素、5 點量表。Wu、Chen 與 Yao（2008）拿它在 313 位台灣大學生身上驗證，整體 Cronbach's α .85，只有第 2 題「我盡量讓事情一切順其自然」因為文化差異失效，刪掉後 α 升到 .87。",
+        link: ""
       },
-      neuroticism: {
-        title: "神經質 Neuroticism",
-        desc: "衡量情緒穩定度與對負向情緒（焦慮、擔憂、易怒）的敏感性。低分者情緒較平穩冷靜。",
-        link: "🔗 與主動因應的關聯：高神經質者較易陷入反應式焦慮，而主動因應能有效緩衝其對未來不確定感的壓力。"
+      pcsE: {
+        title: "",
+        desc: "前瞻性因應（Proactive Coping）是在壓力還沒發生之前，先累積資源、設定有挑戰的目標，把未來的要求看成挑戰而不是威脅。跟壓力發生後才處理的一般因應不一樣，它是往前看、先準備。\n這份遊戲審的是前瞻性因應量表（Proactive Coping Scale, PCS），原版是 Greenglass 等人（1999）編的，共 14 題、單一因素、5 點量表。Wu、Chen 與 Yao（2008）拿它在 313 位台灣大學生身上驗證，整體 Cronbach's α .85，只有第 2 題「我盡量讓事情一切順其自然」因為文化差異失效，刪掉後 α 升到 .87。",
+        link: ""
       }
     };
     // 依據《Paper 3 (Proactive Coping Scale) 重點筆記與逐題檢視》（Wu, Chen, & Yao, 2008; N = 313 台灣大學生）
@@ -536,157 +615,157 @@
     const questions = [
       {
         id: "ITEM-01",
-        dimension: "rit = .43 ｜ 因素負荷量 λ = .45",
+        dimension: "I am a \"take charge\" person. ｜ rit = .43 ｜ 因素負荷量 λ = .45",
         polarity: "positive",
         tokens: ["1. ", "我是一個", "喜歡主掌事情", "且", "會負起責任的", "人"],
         flawIndices: [2, 3, 4],
         allowMetaMark: false,
-        isValid: false,
-        flawType: "違反原則 (b) 單一中心主題（翻譯擴寫成雙重問題）",
-        explanation: "英文原題僅為簡短的 “I am a 'take charge' person.”，中文翻譯卻擴寫為「喜歡主掌事情」且「會負起責任」，形成一題兩問的雙重中心主題；若受試者喜歡主導但不願負責，填答時將產生矛盾，且「主掌」略帶強勢與社會期許意味（原則 p）。"
+        isValid: true,
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則（b）維持單一中心主題",
+        explanation: "這題違反原則（b）維持單一中心主題一題問了兩件事：喜歡主掌事情，和會負起責任。喜歡主導的人不一定願意負責，會導致填答時產生疑惑。"
       },
       {
         id: "ITEM-02",
-        dimension: "rit = -.09 ｜ 因素負荷量 λ = .01（建議刪除）",
+        dimension: "I try to let things work out on their own. ｜ * 反向計分題 ｜ rit = -.09 ｜ 因素負荷量 λ = .01（建議刪除）",
         polarity: "reverse",
         tokens: ["2. ", "我盡量", "讓事情", "一切", "順其自然"],
         flawIndices: [2, 3, 4],
         allowMetaMark: false,
         isValid: false,
-        flawType: "嚴重瑕疵｜違反原則 (g) 跨文化語意斷裂（反向計分失效）",
-        explanation: "【全卷最大亮點】本題原設為反向題，但未考量華人「順其自然／盡人事聽天命」的中庸調適智慧，受試者將其解讀為正向接納而非消極逃避！統計上平均數僅 2.29、呈正偏態（+0.44）、rit 為負值（-.09）、因素負荷量趨近於零（.01），反向計分後竟與自尊（-.13*）、樂觀（-.25**）呈負相關，刪除此題可使整體 Cronbach's α 由 .85 升至 .87。"
+        flawType: "不合格（建議刪除）｜文化差異與反向計分適用性問題（（g）配合受試者閱讀能力(文化差異)）",
+        explanation: "這題建議刪除。順其自然在華人文化裡是正向因應，不是消極逃避，所以反向題的計分方式失效了。平均 2.29，rit -.09，λ .01，刪掉後整體 Cronbach's α 由 .85 升至 .87。英文原文中的 \"work out on their own\" 帶有消極被動、放任不管的意味（原設計為反向題）；但譯為中文「順其自然」後，受到華人文化中道家「盡人事，聽天命」的文化差異影響，反而被受試者解讀為積極豁達的心理調適（正向題）。"
       },
       {
         id: "ITEM-03",
-        dimension: "rit = .67 ｜ 因素負荷量 λ = .74（極優良）",
+        dimension: "After attaining a goal, I look for another, more challenging one. ｜ rit = .67 ｜ 因素負荷量 λ = .74（極優良）",
         polarity: "positive",
         tokens: ["3. ", "當達成", "某一目標後，", "我會尋找", "另一個", "更具挑戰的", "目標"],
         flawIndices: [],
         allowMetaMark: false,
         isValid: true,
-        flawType: "優良題項（符合原則 a、b、e、k）",
-        explanation: "語意清楚易懂、聚焦於單一中心主題、無任何否定詞彙，精準測量前瞻性因應的核心目標追求特質；實證數據表現極佳（rit = .67，因素負荷量 λ = .74 為全量表次高）。"
+        flawType: "合格（好題保留）｜符合原則 a、b、e、k",
+        explanation: "好題，保留。符合原則（a）清楚易懂、（b）維持單一中心主題、（e）簡短扼要、（k）確保受試者可圈選。rit .67，λ .74。"
       },
       {
         id: "ITEM-04",
-        dimension: "rit = .71 ｜ 因素負荷量 λ = .78（全卷最高）",
+        dimension: "I like challenges and beating the odds. ｜ rit = .71 ｜ 因素負荷量 λ = .78（全卷最高）",
         polarity: "positive",
         tokens: ["4. ", "我喜歡", "面對挑戰", "和", "克服障礙"],
         flawIndices: [],
         allowMetaMark: false,
         isValid: true,
-        flawType: "優良題項（全卷題總相關與負荷量最高）",
-        explanation: "雖在原則 (b) 邊緣同時提及「面對挑戰」與「克服障礙」兩個動作，但兩者概念高度重疊且受試者反應高度一致，校正後題總相關（rit = .71）與因素負荷量（λ = .78）皆為全量表最高，為核心優質題項。"
+        flawType: "合格（好題保留）｜全卷負荷量與題總相關最高",
+        explanation: "好題，保留。語意上涵蓋「面對挑戰」與「克服障礙」兩個相近但略有不同的行動層次，雖因 rit .71、λ .78 為全量表最高而保留，但審題時仍可留意是否偏離嚴格的單一主題。"
       },
       {
         id: "ITEM-05",
-        dimension: "rit = .65 ｜ 因素負荷量 λ = .71（整體良好）",
+        dimension: "I visualise my dreams and try to achieve them. ｜ rit = .65 ｜ 因素負荷量 λ = .71",
         polarity: "positive",
         tokens: ["5. ", "我有", "我的願景", "並且", "努力實踐", "他們"],
-        flawIndices: [],
+        flawIndices: [1, 2, 3, 4],
         allowMetaMark: false,
         isValid: true,
-        flawType: "合格放行（僅極輕微原則 b/f 邊緣，統計表現優異）",
-        explanation: "雖「有願景」與「努力實踐」屬二階段行為（原則 b 邊緣），且中文「願景」較為書面化（英文原為 dreams），但整體語意仍清楚易懂，題總相關達 .65、因素負荷量高達 .71，實證表現優異可予保留放行。"
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則 (b)(f) 兩階段行為與書面用詞",
+        explanation: "這題違反原則（b）維持單一中心主題、（f）避免困難字彙或俗語。有願景和努力實踐是兩階段的事，有夢不一定會去做。願景也偏書面，可以改成比較口語的說法。"
       },
       {
         id: "ITEM-06",
-        dimension: "rit = .52 ｜ 因素負荷量 λ = .59（輕微模糊）",
+        dimension: "Despite numerous setbacks, I usually succeed in getting what I want. ｜ rit = .52 ｜ 因素負荷量 λ = .59",
         polarity: "positive",
         tokens: ["6. ", "儘管有", "許多挫折，", "我通常能", "成功得到", "想要的結果"],
         flawIndices: [2, 3],
         allowMetaMark: false,
-        isValid: false,
-        flawType: "違反原則 (c) 包含模糊頻率與程度字眼",
-        explanation: "題幹包含「許多」與「通常（usually）」等模糊的頻率與程度副詞，不同受試者對「通常」的基準認定可能不同（建議未來修訂時留意頻率副詞的精確性；不過本題在樣本中仍具穩健負荷量 .59）。"
+        isValid: true,
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則 (c) 模糊頻率與程度字眼",
+        explanation: "這題違反原則（c）避免模糊陳述。許多和通常都是模糊的詞，每個人對通常的標準不一樣。建議拿掉模糊副詞，寫具體一點。"
       },
       {
         id: "ITEM-07",
-        dimension: "rit = .54 ｜ 因素負荷量 λ = .60（句構偏長）",
+        dimension: "I try to pinpoint what I need to succeed. ｜ rit = .54 ｜ 因素負荷量 λ = .60",
         polarity: "positive",
         tokens: ["7. ", "我會設法", "針對", "如何獲致成功", "列出", "我所需要做的", "步驟"],
         flawIndices: [1, 2, 3, 5],
         allowMetaMark: false,
-        isValid: false,
-        flawType: "違反原則 (e)(f) 句構較長且「獲致」偏書面化",
-        explanation: "中文「針對如何獲致成功列出我所需要做的步驟」句構較長且「獲致」一詞較為書面化，依 Paper 1 簡短扼要（原則 e）與避免艱澀書面詞（原則 f）之建議，可精簡為「我會列出達成目標所需的步驟」。"
+        isValid: true,
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則 (e)(f) 題幹過長與書面詞彙",
+        explanation: "這題違反原則（e）簡短扼要、（f）避免困難字彙或俗語。句子太長，獲致也太書面。建議改短，例如：我會列出達成目標所需的步驟。"
       },
       {
         id: "ITEM-08",
-        dimension: "rit = .63 ｜ 因素負荷量 λ = .71",
+        dimension: "I always try to find a way to work around obstacles; nothing really stops me. ｜ rit = .63 ｜ 因素負荷量 λ = .71",
         polarity: "positive",
         tokens: ["8. ", "我", "總是", "試圖想辦法", "克服困難，", "沒有什麼", "可以阻攔我"],
         flawIndices: [2, 5, 6],
         allowMetaMark: false,
-        isValid: false,
-        flawType: "違反原則 (b)(c)(i)(l) 雙子句、極端詞與負向字",
-        explanation: "一句包含兩個子句（想辦法克服＋沒有什麼能阻攔，原則 b）；使用「總是（always）」等絕對極端字眼，略偏誇大（原則 c、l）；且後半句夾帶負向字眼「沒有什麼（nothing）」（原則 i）。"
+        isValid: true,
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則 (b)(c)(i) 雙子句、極端詞與負向字",
+        explanation: "這題違反原則（b）維持單一中心主題、（c）避免模糊陳述、（i）盡量避免負向字。一句話有兩個子句，總是太極端，後面又用了沒有什麼這種負向字。建議拆開，拿掉極端詞。"
       },
       {
         id: "ITEM-09",
-        dimension: "rit = .37 ｜ 因素負荷量 λ = .39（反向題）",
+        dimension: "I often see myself failing so I don't get my hopes up too high. ｜ * 反向計分題 ｜ rit = .37 ｜ 因素負荷量 λ = .39",
         polarity: "reverse",
         tokens: ["9. ", "我常常", "覺得自己", "會失敗，", "所以", "我不把期望", "訂得太高"],
         flawIndices: [1, 2, 3, 4, 5, 6],
         allowMetaMark: false,
-        isValid: false,
-        flawType: "違反原則 (b)(c)(i) 因果雙重陳述、模糊副詞與負向字",
-        explanation: "本題為反向題（累計正反向比 7:2），但題幹包含因果兩件事（「覺得會失敗」＋「不把期望訂得太高」，原則 b），同時含有模糊頻率詞「常常（often）」（原則 c）與負向字「不（don't）」（原則 i）。複合結構使因素負荷量（.39）偏弱，但因效標關聯效度很強（自尊 .46、憂鬱 -.42），作者仍建議保留。"
+        isValid: true,
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則 (b)(c)(i) 因果雙重陳述與負向字",
+        explanation: "這題違反原則（b）維持單一中心主題、（c）避免模糊陳述、（i）盡量避免負向字。覺得會失敗和不把期望訂太高是兩件事，又加了常常和不這兩個模糊、負向詞。建議拆開寫，保留反向題設計。"
       },
       {
         id: "ITEM-10",
-        dimension: "rit = .33 ｜ 因素負荷量 λ = .36（正向題最低）",
+        dimension: "When I apply for a position, I imagine myself filling it. ｜ rit = .33 ｜ 因素負荷量 λ = .36（正向題最低）",
         polarity: "positive",
         tokens: ["10. ", "當我", "應徵工作時，", "我會想像", "我得到了", "這份工作"],
         flawIndices: [1, 2, 5],
         allowMetaMark: false,
-        isValid: false,
-        flawType: "明顯瑕疵｜違反原則 (k)(n) 特定情境限制可作答性",
-        explanation: "本題將情境限定於「應徵工作」的假設／特定經驗（原則 k、n），對於無求職經驗的大一、大二受試者（本研究平均年齡 20.35 歲）並非人人皆有可回答的經驗，導致校正後題總相關（.33）與因素負荷量（.36）為正向題中最低（建議改為「面臨重要面試或甄選時」）。"
+        isValid: true,
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則 (k)(n) 特定假設情境限制",
+        explanation: "這題違反原則（k）確保受試者可圈選、（n）不用假設或猜測語句。應徵工作是特定情境，大一、大二不一定有求職經驗，不一定能回答。如果目標母群體包含尚未有求職經驗的大學生，題目情境過度侷限於應徵工作，會影響題目對該群體的適用性與作答真實性，不只是能不能圈選的問題。建議改成學生會遇到的情境，例如面臨重要面試或甄選時。"
       },
       {
         id: "ITEM-11",
-        dimension: "rit = .58 ｜ 因素負荷量 λ = .63（講義標準範例）",
+        dimension: "I turn obstacles into positive experiences. ｜ rit = .58 ｜ 因素負荷量 λ = .63（講義標準範例）",
         polarity: "positive",
         tokens: ["11. ", "我能將", "阻力", "轉化為", "正向經驗"],
         flawIndices: [],
         allowMetaMark: false,
         isValid: true,
-        flawType: "極優良（Paper 1 講義引用之標準範例）",
-        explanation: "簡短扼要、單一中心主題、語意明確且無任何負向字，直接被姚開屏與陳坤虎老師在《如何編製一份問卷》講義中引用為「清楚易懂」的標準範例（rit = .58，因素負荷量 λ = .63）。"
+        flawType: "合格（好題保留）｜Paper 1 講義示範好題",
+        explanation: "好題，保留。單一主題，寫法簡短清楚，沒有負向字。rit .58，λ .63。"
       },
       {
         id: "ITEM-12",
-        dimension: "rit = .44 ｜ 因素負荷量 λ = .48",
+        dimension: "If someone tells me I can't do something, you can be sure I will do it. ｜ rit = .44 ｜ 因素負荷量 λ = .48",
         polarity: "positive",
         tokens: ["12. ", "若別人告訴我", "「我不可能辦到某件事」，", "我反而", "更會去", "執行它"],
         flawIndices: [1, 2],
         allowMetaMark: false,
-        isValid: false,
-        flawType: "違反原則 (n)(i) 假設性條件句與負向字眼",
-        explanation: "使用「若（If）……」假設性情境語句（原則 n），且句中夾帶負向字「不可能（can't）」（原則 i）；此外「別人說不可能我反而去做」可能混雜了心理抗拒／反抗心理（reactance），而非單純的前瞻性因應（負荷量 .48）。"
+        isValid: true,
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則 (n)(i) 假設句與負向字",
+        explanation: "這題違反原則（n）不用假設或猜測語句、（i）盡量避免負向字。用若開頭是假設句，又加了不可能這個負向字。也可能測到反抗心理，不只是前瞻性因應。受激發的反抗／證明自己，與前瞻性因應在構念上並不完全等同，這是構念效度的問題。"
       },
       {
         id: "ITEM-13",
-        dimension: "rit = .66 ｜ 因素負荷量 λ = .70（優良）",
+        dimension: "When I experience a problem, I take the initiative in resolving it. ｜ rit = .66 ｜ 因素負荷量 λ = .70（優良）",
         polarity: "positive",
         tokens: ["13. ", "當我", "碰到困難時，", "我會主動去", "解決它"],
         flawIndices: [],
         allowMetaMark: false,
         isValid: true,
-        flawType: "優良題項（符合原則 a、b、e）",
-        explanation: "句構簡明、單一主題、無模糊或負向字眼，直接對應前瞻性因應的主動問題解決特質，實證統計指標表現優秀（rit = .66，因素負荷量 λ = .70）。"
+        flawType: "合格（好題保留）｜符合原則 a、b、e",
+        explanation: "好題，保留。符合原則（a）清楚易懂、（b）維持單一中心主題、（e）簡短扼要。rit .66，λ .70。"
       },
       {
         id: "ITEM-14",
-        dimension: "rit = .44 ｜ 因素負荷量 λ = .45（反向題）",
+        dimension: "When I have a problem, I usually see myself in a no-win situation. ｜ * 反向計分題 ｜ rit = .44 ｜ 因素負荷量 λ = .45",
         polarity: "reverse",
         tokens: ["14. ", "當我", "碰到問題時，", "我經常", "認為自己", "輸定了"],
         flawIndices: [3, 5],
         allowMetaMark: false,
-        isValid: false,
-        flawType: "輕微瑕疵｜違反原則 (c)(f) 模糊頻率詞與口語俗語",
-        explanation: "本題為全卷第 3 題反向題（全卷正反向比 11:3，刪 Q2 後為 11:2）。依 Paper 1 寫題原則，句中使用了模糊頻率詞「經常（usually）」（原則 c），且「輸定了」偏口語俗語（英文原為 no-win situation，原則 f）；但語意直覺易懂，作為反向題仍具穩定區辨力（rit = .44，負荷量 .45）。"
+        isValid: true,
+        flawType: "合格，保留（輕微瑕疵，未來修訂時優化）｜違反原則 (c)(f) 模糊頻率詞與口語俗語",
+        explanation: "這題違反原則（c）避免模糊陳述、（f）避免困難字彙或俗語。經常用詞模糊，輸定了也太口語。建議改成比較中性的說法，保留反向題設計。"
       }
     ];
 
@@ -709,9 +788,9 @@
     let userRecords = new Array(questions.length).fill(null);
     let reportFilter = "all";
 
-    // 五大人格彩蛋互動（僅點擊觸發 + 關閉冷卻鎖定，絕不遮擋按鈕）
-    const tooltip = document.getElementById("oceanTooltip");
-    const closeOceanBtn = document.getElementById("closeOceanTooltipBtn");
+    // PCS彩蛋互動（僅點擊觸發 + 關閉冷卻鎖定，絕不遮擋按鈕）
+    const tooltip = document.getElementById("pcsTooltip");
+    const closepcsBtn = document.getElementById("closepcsTooltipBtn");
     let tooltipCooldownUntil = 0;
 
     function closeTooltip(e) {
@@ -720,11 +799,11 @@
         e.stopPropagation();
       }
       tooltip.classList.add("hidden");
-      document.querySelectorAll(".ocean-watermark").forEach(w => w.classList.remove("active"));
+      document.querySelectorAll(".pcs-watermark").forEach(w => w.classList.remove("active"));
       tooltipCooldownUntil = Date.now() + 350;
     }
 
-    closeOceanBtn.addEventListener("click", closeTooltip);
+    closepcsBtn.addEventListener("click", closeTooltip);
 
     tooltip.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -748,13 +827,13 @@
       }
     });
 
-    document.querySelectorAll(".ocean-watermark").forEach(el => {
+    document.querySelectorAll(".pcs-watermark").forEach(el => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         if (Date.now() < tooltipCooldownUntil) return;
 
         const traitKey = el.getAttribute("data-trait");
-        const data = bigFiveInfo[traitKey];
+        const data = pcsInfo[traitKey];
         if (!data) return;
 
         if (el.classList.contains("active") && !tooltip.classList.contains("hidden")) {
@@ -762,7 +841,7 @@
           return;
         }
 
-        document.querySelectorAll(".ocean-watermark").forEach(w => w.classList.remove("active"));
+        document.querySelectorAll(".pcs-watermark").forEach(w => w.classList.remove("active"));
         el.classList.add("active");
 
         document.getElementById("tooltipTitle").textContent = data.title;
@@ -1009,7 +1088,7 @@
       const nextBtn = document.getElementById("btnNextQuestion");
 
       fbTitleEl.textContent = rec.feedbackTitle;
-      fbDetailEl.textContent = `💡 心理計量解析：${rec.question.explanation}`;
+      fbDetailEl.textContent = rec.question.flawType.startsWith("合格，保留") ? `【合格，保留（輕微瑕疵，未來修訂時優化）】 💡 心理計量解析：${rec.question.explanation}` : `💡 心理計量解析：${rec.question.explanation}`;
       fbBox.className = `mb-4 p-4 rounded-xl border shadow-sm ${
         rec.isPerfect
           ? "bg-emerald-50 border-emerald-400 text-emerald-950"
@@ -1043,15 +1122,15 @@
       const hasAnyMark = selectedTokenIndices.size > 0 || isMetaSelected;
 
       if (q.isValid && isPass) {
-        if (!hasAnyMark) {
+        if ((q.flawIndices.length === 0 && !hasAnyMark) || (q.flawIndices.length > 0 && q.flawIndices.some(idx => selectedTokenIndices.has(idx)))) {
           isCorrect = true;
           isPerfect = true;
-          feedbackTitle = "✔ 審查精準！本題符合測驗編製規範，准予放行。";
+          feedbackTitle = q.flawIndices.length > 0 ? "✔ 精準抓出輕微瑕疵，蓋合格章需修改保留。" : "✔ 審查精準！本題符合測驗編製規範，准予放行。";
         } else {
           isCorrect = true;
           isPerfect = false;
           delta = -3;
-          feedbackTitle = "✔ 放行方向正確，但本題無瑕疵卻標記了可疑項目（專業度 -3%）。";
+          feedbackTitle = q.flawIndices.length > 0 ? "⚠ 放行方向正確，但未標記到關鍵瑕疵字詞（專業度 -3%）。" : "✔ 放行方向正確，但本題無瑕疵卻標記了可疑項目（專業度 -3%）。";
         }
       } else if (!q.isValid && !isPass) {
         const hitTokenFlaw = q.flawIndices.some(idx => selectedTokenIndices.has(idx));
@@ -1060,12 +1139,12 @@
         if (hitTokenFlaw || hitMetaFlaw) {
           isCorrect = true;
           isPerfect = true;
-          feedbackTitle = `✔ 精準抓出瑕疵！違反【${q.flawType}】，退回修改。`;
+          feedbackTitle = `✔ 精準抓出瑕疵！【${q.flawType}】，退回修改。`;
         } else {
           isCorrect = true;
           isPerfect = false;
           delta = -3;
-          feedbackTitle = `⚠️ 退件方向正確，但未標記到關鍵瑕疵字詞（專業度 -3%）。違反【${q.flawType}】。`;
+          feedbackTitle = `⚠️ 退件方向正確，但未標記到關鍵瑕疵字詞（專業度 -3%）。【${q.flawType}】。`;
         }
       } else if (q.isValid && !isPass) {
         isCorrect = false;
@@ -1176,7 +1255,7 @@
               <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-white shrink-0">${q.id}</span>
               <span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 font-semibold shrink-0">${polarityTag}</span>
               <span class="text-xs font-bold ${q.isValid ? "text-emerald-800" : "text-red-800"} truncate">
-                ${q.isValid ? "合格放行" : q.flawType}
+                ${q.flawType.startsWith("合格，保留") ? q.flawType : (q.isValid ? "合格放行" : q.flawType)}
               </span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
